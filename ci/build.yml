@@ -1,0 +1,47 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [main, arena/019fbab4-mafiaroyal]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {java-version: '17', distribution: 'temurin'}
+      - uses: gradle/actions/setup-gradle@v3
+        with: {gradle-version: '8.7'}
+      - uses: android-actions/setup-android@v3
+        with: {api-level: 34, build-tools: '34.0.0'}
+      - name: Accept licenses
+        run: yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+      - name: Build Debug
+        run: gradle assembleDebug
+      - name: Build Release
+        run: gradle assembleRelease
+      - uses: actions/upload-artifact@v4
+        with: {name: app-debug, path: app/build/outputs/apk/debug/*.apk}
+      - uses: actions/upload-artifact@v4
+        with: {name: app-release, path: app/build/outputs/apk/release/*.apk}
+      - name: Create Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Mafia Royale ${{ github.ref_name }}
+          body: |
+            ## Mafia Royale ${{ github.ref_name }}
+            اپ مافیا رویال — APK آماده نصب.
+            - **app-debug.apk**: برای تست، نیاز به فعال‌سازی نصب از منابع ناشناس
+            - **app-release.apk**: نسخه انتشار
+          files: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
