@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ردیاب فرزند — صفحه فرزند</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="child-page">
+  <div class="child-wrap">
+
+    <div class="child-hero">
+      <div class="big-ico">📍</div>
+      <h1>اپلیکیشن همراه فرزند</h1>
+      <p>این صفحه روی گوشیِ فرزند باز می‌شود و موقعیت GPS را<br>به داشبورد والد می‌فرستد تا پدر یا مادر خیالش راحت باشد.</p>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>📱 شماره تلفن (دقیقاً همان شماره‌ای که والد در داشبورد ثبت کرده)</label>
+        <input id="c-phone" inputmode="tel" maxlength="20" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹">
+      </div>
+      <div class="field">
+        <label>نام (اختیاری)</label>
+        <input id="c-name" maxlength="30" placeholder="مثلاً: آرش">
+      </div>
+      <button class="share-btn off" id="c-share">▶️ شروع اشتراک‌گذاری موقعیت</button>
+      <div class="notice" style="margin-top:12px">
+        🔒 <b>حریم خصوصی:</b> موقعیت فقط به سرور خانواده (همین شبکه) فرستاده می‌شود و هر لحظه با همین دکمه می‌توانی ارسال را متوقف کنی. اگر والدت داری بدون اطلاع تو را ردیابی می‌کند، این صفحه را ببند.
+      </div>
+    </div>
+
+    <div class="status-grid">
+      <div class="stat"><div class="st-label">وضعیت ارسال</div><div class="st-value fa" id="c-status">خاموش</div></div>
+      <div class="stat"><div class="st-label">دقت GPS</div><div class="st-value" id="c-acc">—</div></div>
+      <div class="stat"><div class="st-label">مختصات</div><div class="st-value" id="c-coord">—</div></div>
+      <div class="stat"><div class="st-label">سرعت</div><div class="st-value" id="c-speed">—</div></div>
+      <div class="stat"><div class="st-label">باتری</div><div class="st-value" id="c-batt">—</div></div>
+      <div class="stat"><div class="st-label">آخرین ارسال</div><div class="st-value" id="c-last">—</div></div>
+    </div>
+
+    <div class="server-stat" id="c-server"><span class="pdot"></span><span>بررسی سرور…</span></div>
+
+  </div>
+</div>
+<script src="child.js"></script>
+</body>
+</html>

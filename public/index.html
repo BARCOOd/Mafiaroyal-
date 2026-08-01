@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ردیاب فرزند — داشبورد والد</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- هدر -->
+<header class="topbar">
+  <div class="logo"><span class="dot">🛰️</span><span>ردیاب فرزند</span></div>
+  <span class="pill ok" id="srv-pill"><span class="pdot"></span> بررسی سرور…</span>
+  <div class="spacer"></div>
+  <div class="topbar-actions">
+    <label class="switch" title="اعلان صوتی">
+      <span>🔔 صدا</span>
+      <input type="checkbox" id="sound-toggle" checked>
+      <span class="track"></span>
+    </label>
+    <label class="switch" title="حالت دمو — موقعیت شبیه‌سازی‌شده">
+      <span>🧪 دمو</span>
+      <input type="checkbox" id="demo-toggle">
+      <span class="track"></span>
+    </label>
+    <button class="btn primary" id="btn-request">📲 درخواست موقعیت</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- نقشه -->
+  <div class="mapwrap" id="mapwrap">
+    <div class="marker-popup" id="marker-popup" style="display:none"></div>
+    <div class="mapview-crosshair" id="crosshair" style="display:none"></div>
+    <div class="coord-bar" id="coord-bar"></div>
+  </div>
+
+  <!-- سایدبار -->
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tab active" data-tab="panel-children">👨‍👩‍👦 فرزندان <span class="cnt" id="cnt-children">۰</span></button>
+      <button class="tab" data-tab="panel-zones">📍 مناطق امن <span class="cnt" id="cnt-zones">۰</span></button>
+      <button class="tab" data-tab="panel-alerts">🔔 هشدارها <span class="cnt" id="cnt-alerts">۰</span></button>
+      <button class="tab" data-tab="panel-help">💡 راهنما</button>
+    </div>
+
+    <!-- فرزندان -->
+    <div class="panel active" id="panel-children">
+      <div id="children-list"></div>
+      <div id="add-form"></div>
+    </div>
+
+    <!-- مناطق امن -->
+    <div class="panel" id="panel-zones">
+      <div id="zones-list"></div>
+      <div id="zone-actions"></div>
+      <div class="notice">بعد از کلیک روی «افزودن منطقه امن»، روی نقشه کلیک کن تا مرکز منطقه مشخص شود. وقتی فرزندت وارد یا خارج شود، هشدار می‌گیری.</div>
+    </div>
+
+    <!-- هشدارها -->
+    <div class="panel" id="panel-alerts">
+      <div id="alerts-list"></div>
+      <button class="btn danger block" id="btn-clear-alerts">🧹 پاک کردن همه هشدارها</button>
+    </div>
+
+    <!-- راهنما -->
+    <div class="panel" id="panel-help">
+      <div class="card">
+        <h3>🚀 شروع کار — ۳ قدم</h3>
+        <div class="steps">
+          <div class="step"><span class="num">۱</span><div class="st-body"><b>سرور را روشن کن:</b> روی این کامپیوتر (یا یک سیستم همیشه‌روشن) دستور <code>node server.js</code> را اجرا کن.</div></div>
+          <div class="step"><span class="num">۲</span><div class="st-body"><b>فرزندت را اضافه کن:</b> از تب «فرزندان» نام و شماره‌اش را وارد کن.</div></div>
+          <div class="step"><span class="num">۳</span><div class="st-body"><b>روی گوشی فرزند:</b> آدرس <code id="child-link">…</code> را باز کن، همان شماره را وارد و «شروع اشتراک‌گذاری» را بزند. هر دو باید به یک شبکه وصل باشند.</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📶 آدرس‌های این سرور</h3>
+        <div class="field"><label>داشبورد والد</label><code id="srv-ips" style="direction:ltr;display:block;font-size:12px;color:#93c5fd;background:#00000044;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap">در حال بررسی…</code></div>
+      </div>
+
+      <div class="notice">⚠️ <b>نکته‌ی مهم و صادقانه:</b> ردیابی موقعیت <b>فقط با شماره تلفن</b> ممکن نیست — شماره تلفن یک شناسه است، نه GPS. برای دریافت موقعیت، صفحه‌ی فرزند باید روی گوشی او باز و فعال باشد (یا اپلیکیشن‌های معروف مثل Life360 / Family Link نصب شود). این سیستم همان منطق را پیاده می‌کند: گوشی فرزند موقعیت را می‌فرستد و تو اینجا می‌بینی.</div>
+
+      <div class="notice info">🔐 <b>حریم خصوصی:</b> ردیابی هر فرد بدون رضایتش (حتی فرزند) در بسیاری از کشورها خلاف قانون است. از این ابزار با آگاهی فرزندت استفاده کن — صفحه‌ی فرزند همیشه به او نشان می‌دهد که موقعیتش در حال ارسال است و هر لحظه می‌تواند متوقفش کند. این سرور رمز عبور ندارد و فقط برای شبکه‌ی خانگی امن است.</div>
+
+      <div class="card">
+        <h3>🧪 حالت دمو</h3>
+        <div class="m-sub" style="font-size:12px;color:var(--muted);line-height:1.9">کلید «دمو» در بالای صفحه را روشن کن تا موقعیت شبیه‌سازی‌شده‌ی یک کودک (آرش) روی نقشه حرکت کند؛ خروج از خانه، ورود به مدرسه و هشدارهایش را می‌بینی — بدون نیاز به گوشی دوم.</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- توست‌ها -->
+<div id="toasts"></div>
+
+<!-- مودال -->
+<div class="modal-back" id="modal-back" style="display:none">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="map.js"></script>
+<script src="parent.js"></script>
+</body>
+</html>
