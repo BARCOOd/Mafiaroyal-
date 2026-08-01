@@ -1,0 +1,12 @@
+# Blueprint استقرار رایگان روی Render
+# استفاده: این ریپو را به GitHub بفرست، در Render گزینه
+# "New → Blueprint" را بزن و آدرس ریپو را بده.
+services:
+  - type: web
+    name: family-locator
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/status
+    autoDeploy: true

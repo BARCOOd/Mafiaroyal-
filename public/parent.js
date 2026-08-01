@@ -435,7 +435,9 @@ async function checkServer() {
       serverOk = true;
       document.getElementById('srv-pill').className = 'pill ok';
       document.getElementById('srv-pill').innerHTML = '<span class="pdot"></span> سرور متصل';
-      document.getElementById('srv-ips').textContent = st.ips.map((i) => `http://${i}:${st.port}`).join(' ، ');
+      const origin = currentOrigin();
+      const base = origin || (st.ips[0] ? `http://${st.ips[0]}:${st.port}` : '');
+      document.getElementById('srv-ips').textContent = base ? `${base}   (داشبورد: ${base}/ ، فرزند: ${base}/child.html)` : '';
     }
   } catch (e) {
     if (serverOk) {
@@ -447,7 +449,17 @@ async function checkServer() {
   renderChildLink();
 }
 
+function currentOrigin() {
+  try {
+    if (typeof location !== 'undefined' && location.origin) return location.origin;
+  } catch (e) { /* نادیده */ }
+  return '';
+}
+
 function childLink() {
+  // اولویت با آدرس واقعی مرورگر (هم در شبکه خانگی و هم در هاست اینترنتی درست است)
+  const origin = currentOrigin();
+  if (origin) return origin + '/child.html';
   if (!state.server) return null;
   const ip = state.server.ips[0];
   return ip ? `http://${ip}:${state.server.port}/child.html` : null;
@@ -689,19 +701,29 @@ function init() {
   // دکمه درخواست موقعیت
   document.getElementById('btn-request').addEventListener('click', () => {
     const link = childLink();
+    const qrSrc = link ? 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=' + encodeURIComponent(link) : '';
     const m = document.getElementById('modal');
     m.innerHTML = `
       <button class="close-x" id="m-close">✕</button>
-      <h2>📲 درخواست موقعیت زنده</h2>
+      <h2>📲 اتصال گوشی فرزند</h2>
       <div class="m-sub">موقعیت از طریق شماره تلفن به‌تنهایی دریافت نمی‌شود — این کار از نظر فنی ممکن نیست.
       <b>صفحه‌ی فرزند</b> باید روی گوشی فرزندت باز و روشن باشد تا موقعیت GPS را اینجا بفرستد.</div>
       <div class="steps">
-        <div class="step"><span class="num">۱</span><div class="st-body"><b>روی گوشی فرزند</b> این آدرس را باز کن:<br>
-          <code id="child-link-modal">${link || 'سرور در دسترس نیست'}</code>
-          <button class="btn small" id="copy-link" style="margin-top:6px">📋 کپی آدرس</button>
+        <div class="step"><span class="num">۱</span><div class="st-body"><b>این QR را با دوربین گوشی فرزند اسکن کن</b> (یا آدرس را بفرست):
+          <div style="text-align:center;margin:10px 0">
+            <img id="qr-img" src="${qrSrc}" alt="QR" width="180" height="180" style="border-radius:10px;background:#fff;padding:6px">
+            <div id="qr-fallback" style="display:none;font-size:11px;color:var(--muted)">QR در دسترس نیست — از دکمه‌های زیر استفاده کن.</div>
+          </div>
+          <code id="child-link-modal" style="word-break:break-all">${link || 'سرور در دسترس نیست'}</code>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn small" id="copy-link">📋 کپی آدرس</button>
+            <button class="btn small" id="share-link">📤 اشتراک‌گذاری</button>
+            <button class="btn small" id="wa-link">🟢 واتساپ</button>
+          </div>
         </div></div>
         <div class="step"><span class="num">۲</span><div class="st-body">روی گوشی او <b>شماره تلفن</b> را وارد و دکمه «شروع اشتراک‌گذاری» را بزند و اجازه‌ی موقعیت را بدهد.</div></div>
-        <div class="step"><span class="num">۳</span><div class="st-body">تا چند ثانیه موقعیتش <b>اینجا روی نقشه</b> ظاهر می‌شود. گوشی فرزند و این کامپیوتر باید به یک شبکه (وای‌فای) وصل باشند.</div></div>
+        <div class="step"><span class="num">۳</span><div class="st-body">تا چند ثانیه موقعیتش <b>اینجا روی نقشه</b> ظاهر می‌شود.
+        ${currentOrigin() ? '<b>گوشی فرزند می‌تواند با اینترنت موبایل هم وصل شود</b> (لازم نیست وای‌فای باشد).' : 'گوشی فرزند و این کامپیوتر باید به یک شبکه وصل باشند.'}</div></div>
       </div>
       <div class="modal-actions" style="margin-top:14px">
         <button class="btn primary" id="z-cancel">باشه 👍</button>
@@ -710,12 +732,33 @@ function init() {
     const close = () => { m.style.display = 'none'; document.getElementById('modal-back').style.display = 'none'; };
     document.getElementById('m-close').onclick = close;
     document.getElementById('z-cancel').onclick = close;
+    const qr = document.getElementById('qr-img');
+    if (qr) qr.addEventListener('error', () => {
+      qr.style.display = 'none';
+      const fb = document.getElementById('qr-fallback');
+      if (fb) fb.style.display = 'block';
+    });
     const cl = document.getElementById('copy-link');
     if (cl) cl.addEventListener('click', () => {
       if (navigator.clipboard && link) {
         navigator.clipboard.writeText(link).then(() => toast('کپی شد', 'آدرس صفحه فرزند کپی شد.', 'ok')).catch(() => {});
       }
     });
+    const sh = document.getElementById('share-link');
+    if (sh) {
+      if (navigator.share && link) {
+        sh.addEventListener('click', () => {
+          navigator.share({ title: 'ردیاب فرزند', text: 'این صفحه را روی گوشی فرزند باز کن و شماره‌اش را وارد کن:', url: link })
+            .catch(() => {});
+        });
+      } else sh.style.display = 'none';
+    }
+    const wa = document.getElementById('wa-link');
+    if (wa && link) {
+      wa.addEventListener('click', () => {
+        window.open('https://wa.me/?text=' + encodeURIComponent('این صفحه را روی گوشی فرزند باز کن و شماره‌اش را وارد کن: ' + link), '_blank');
+      });
+    }
   });
 
   // پاک کردن هشدارها

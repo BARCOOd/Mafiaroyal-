@@ -23,6 +23,7 @@ function normPhone(raw) {
 const state = {
   phone: localStorage.getItem('rt_child_phone') || '',
   name: localStorage.getItem('rt_child_name') || '',
+  serverUrl: localStorage.getItem('rt_child_server') || '',
   sharing: false,
   watchId: null,
   lastPos: null,
@@ -33,9 +34,21 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+/* ---------- آدرس سرور ----------
+   اولویت: پارامتر ?server= در آدرس > فیلد ذخیره‌شده > همین آدرس (هم‌ریشه) */
+function serverBase() {
+  try {
+    const p = new URLSearchParams(location.search).get('server');
+    if (p) return p.replace(/\/+$/, '');
+  } catch (e) { /* نادیده */ }
+  if (state.serverUrl) return state.serverUrl.replace(/\/+$/, '');
+  return location.origin;
+}
+
 /* ---------- ذخیره ورودی‌ها ---------- */
 $('c-phone').value = state.phone;
 $('c-name').value = state.name;
+$('c-server').value = state.serverUrl;
 $('c-phone').addEventListener('input', (e) => {
   state.phone = e.target.value.trim();
   localStorage.setItem('rt_child_phone', state.phone);
@@ -43,6 +56,11 @@ $('c-phone').addEventListener('input', (e) => {
 $('c-name').addEventListener('input', (e) => {
   state.name = e.target.value.trim();
   localStorage.setItem('rt_child_name', state.name);
+});
+$('c-server').addEventListener('input', (e) => {
+  state.serverUrl = e.target.value.trim();
+  localStorage.setItem('rt_child_server', state.serverUrl);
+  setServerStat(null); // بررسی دوباره
 });
 
 /* ---------- باتری ---------- */
@@ -76,7 +94,7 @@ async function sendPosition(pos) {
   }
 
   try {
-    const res = await fetch('/api/location', {
+    const res = await fetch(serverBase() + '/api/location', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -182,7 +200,7 @@ function setServerStat(ok) {
 
 setInterval(async () => {
   try {
-    const res = await fetch('/api/status');
+    const res = await fetch(serverBase() + '/api/status');
     if (res.ok) setServerStat(true);
     else setServerStat(false);
   } catch (e) {

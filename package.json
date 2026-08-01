@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "cert": "bash scripts/gen-cert.sh",
     "test": "node test/smoke.js"
   },
   "engines": {

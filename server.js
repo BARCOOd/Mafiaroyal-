@@ -12,6 +12,7 @@
  */
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -19,7 +20,15 @@ const os = require('os');
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'locations.json');
+const CERT_FILE = path.join(DATA_DIR, 'cert.pem');
+const KEY_FILE = path.join(DATA_DIR, 'key.pem');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+// اگر گواهی خود-امضا موجود باشد (npm run cert)، سرور به‌صورت خودکار HTTPS می‌شود
+let useHttps = false;
+try {
+  useHttps = fs.existsSync(CERT_FILE) && fs.existsSync(KEY_FILE);
+} catch (e) { /* نادیده */ }
 
 const MAX_HISTORY_PER_DEVICE = 2000; // حداکثر نقطه تاریخچه برای هر دستگاه
 const MAX_AGE_MS = 30 * 60 * 1000;   // حذف دستگاه‌هایی که ۳۰ دقیقه آفلاین بوده‌اند
@@ -226,7 +235,7 @@ function serveStatic(req, res, pathname) {
 
 loadDB();
 
-const server = http.createServer((req, res) => {
+const handler = (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
   if (req.method === 'OPTIONS') {
@@ -235,15 +244,27 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname.startsWith('/api/')) return handleAPI(req, res, url);
   return serveStatic(req, res, url.pathname);
-});
+};
+
+let server;
+if (useHttps) {
+  server = https.createServer({
+    cert: fs.readFileSync(CERT_FILE),
+    key: fs.readFileSync(KEY_FILE),
+  }, handler);
+} else {
+  server = http.createServer(handler);
+}
+
+const scheme = () => (useHttps ? 'https' : 'http');
 
 server.listen(PORT, () => {
   console.log('──────────────────────────────────────────────');
   console.log('  ردیاب فرزند — سرور روشن شد');
-  console.log(`  پورت: ${PORT}`);
+  console.log(`  پورت: ${PORT}   پروتکل: ${scheme()}${useHttps ? ' (HTTPS فعال)' : ''}`);
   for (const ip of getLocalIPs()) {
-    console.log(`  داشبورد والد : http://${ip}:${PORT}/`);
-    console.log(`  صفحه فرزند   : http://${ip}:${PORT}/child.html`);
+    console.log(`  داشبورد والد : ${scheme()}://${ip}:${PORT}/`);
+    console.log(`  صفحه فرزند   : ${scheme()}://${ip}:${PORT}/child.html`);
   }
   console.log('──────────────────────────────────────────────');
 });
